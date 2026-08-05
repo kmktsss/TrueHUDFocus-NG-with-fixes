@@ -1,0 +1,13 @@
+{
+	"name": "truehud-focus",
+	"version-string": "1.0.0",
+	"dependencies": [
+		"spdlog",
+		"simpleini",
+		"fmt",
+		"directxtk",
+		"directxmath",
+		"rapidcsv",
+		"xbyak"
+	]
+}
