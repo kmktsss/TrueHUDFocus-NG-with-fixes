@@ -1,17 +1,100 @@
 cmake_minimum_required(VERSION 3.21)
-project(TrueHUDFocus VERSION 1.0.0 LANGUAGES CXX)
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+endif()
+project(TrueHUDFocus-NG-with-fixes VERSION 1.0.0 LANGUAGES CXX)
 
-set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
-add_subdirectory(lib/commonlibsse-ng commonlib)
-
-# A plain source add_subdirectory does NOT define add_commonlibsse_plugin
-if(NOT COMMAND add_commonlibsse_plugin)
-    include(lib/commonlibsse-ng/cmake/CommonLibSSE.cmake)
+if(DEFINED ENV{SKYRIM_MODS_FOLDER_SE} AND IS_DIRECTORY "$ENV{SKYRIM_MODS_FOLDER_SE}")
+    set(OUTPUT_FOLDER_SE "$ENV{SKYRIM_MODS_FOLDER_SE}/${PROJECT_NAME}")
 endif()
 
+if(DEFINED ENV{SKYRIM_MODS_FOLDER_AE} AND IS_DIRECTORY "$ENV{SKYRIM_MODS_FOLDER_AE}")
+    set(OUTPUT_FOLDER_AE "$ENV{SKYRIM_MODS_FOLDER_AE}/${PROJECT_NAME}")
+endif()
+
+# ---------- CommonLibSSE NG ----------
+
+# Disable CommonLib unit tests
+set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
+
+# Add CommonLib source
+add_subdirectory(
+    "${CMAKE_CURRENT_SOURCE_DIR}/lib/commonlibsse-ng"
+    "${CMAKE_CURRENT_BINARY_DIR}/CommonLibSSE"
+    EXCLUDE_FROM_ALL
+)
+
+# Import SKSE plugin helper functions
+include(
+    "${CMAKE_CURRENT_SOURCE_DIR}/lib/commonlibsse-ng/cmake/CommonLibSSE.cmake"
+)
+
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
+    src/*.cpp
+    src/*.h
+)
+
 add_commonlibsse_plugin(${PROJECT_NAME}
-    AUTHOR "smacked2k"
-    SOURCES src/plugin.cpp src/Settings.cpp)
+    SOURCES ${SOURCES}
+)
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    OUTPUT_NAME "TrueHUDFocus"
+)
+target_include_directories(${PROJECT_NAME}
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
-target_compile_options(${PROJECT_NAME} PRIVATE /Zc:preprocessor /permissive- /EHsc /MP -DWIN32_LEAN_AND_MEAN -DNOMINMAX -DUNICODE -D_UNICODE)
-target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
+
+target_precompile_headers(${PROJECT_NAME} PRIVATE PCH.h)
+
+target_link_libraries(${PROJECT_NAME}
+    PRIVATE
+    CommonLibSSE::CommonLibSSE
+)
+
+# ---------- Creatig copies ----------
+function(add_skse_copy TARGET_NAME OUTPUT_FOLDER)
+
+    set(DLL_FOLDER "${OUTPUT_FOLDER}/SKSE/Plugins")
+
+    message(STATUS "SKSE plugin output folder: ${DLL_FOLDER}")
+
+    add_custom_command(
+        TARGET "${TARGET_NAME}"
+        POST_BUILD
+
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${DLL_FOLDER}"
+
+        # dll
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "$<TARGET_FILE:${TARGET_NAME}>"
+            "${DLL_FOLDER}/$<TARGET_FILE_NAME:${TARGET_NAME}>"
+
+        VERBATIM
+    )
+
+    # Debug pdb
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+        add_custom_command(
+            TARGET "${TARGET_NAME}"
+            POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "$<TARGET_PDB_FILE:${TARGET_NAME}>"
+                "${DLL_FOLDER}/$<TARGET_PDB_FILE_NAME:${TARGET_NAME}>"
+            VERBATIM
+        )
+    endif()
+
+endfunction()
+
+# ---------- Skyrim SE ----------
+if(DEFINED OUTPUT_FOLDER_SE)
+    add_skse_copy(${PROJECT_NAME} "${OUTPUT_FOLDER_SE}")
+endif()
+
+# ---------- Skyrim AE ----------
+if(DEFINED OUTPUT_FOLDER_AE)
+    add_skse_copy(${PROJECT_NAME} "${OUTPUT_FOLDER_AE}")
+endif()

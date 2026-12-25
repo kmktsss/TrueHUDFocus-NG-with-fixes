@@ -1,13 +1,18 @@
+
 {
-	"name": "truehud-focus",
-	"version-string": "1.0.0",
-	"dependencies": [
-		"spdlog",
-		"simpleini",
-		"fmt",
-		"directxtk",
-		"directxmath",
-		"rapidcsv",
-		"xbyak"
-	]
+    "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+    "name": "truehudfocus-ng-with-fixes",
+    "version-string": "1.0.0",
+    "dependencies": [
+        "simpleini",
+        "nlohmann-json",
+        "directxmath",
+        "directxtk",
+        "rapidcsv",
+        {
+            "name": "spdlog",
+            "features": ["wchar"]
+        },
+        "xbyak"
+    ]
 }
