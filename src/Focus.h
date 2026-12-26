@@ -360,7 +360,7 @@ namespace Focus
 				return;
 			}
 			bool unused = false;
-			a_track.visible = !Settings::bRequireLineOfSight || a_player->HasLineOfSight(actor, unused);
+			a_track.visible = (!Settings::bRequireLineOfSight || a_player->HasLineOfSight(actor, unused)) && actor->IsInCombat();
 			a_track.losAge = 0.f;
 			--_losBudget;
 		}
