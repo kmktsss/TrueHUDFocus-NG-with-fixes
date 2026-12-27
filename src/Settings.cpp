@@ -6,6 +6,10 @@
 
 namespace Focus
 {
+	static inline long uInfoBarDisplayHostiles = -1;
+	static inline long uInfoBarDisplayTeammates = -1;
+	static inline long uInfoBarDisplayOthers = -1;
+
 	namespace
 	{
 		constexpr auto kDefaultsPath = "Data/MCM/Config/TrueHUDFocus/settings.ini";
@@ -100,13 +104,16 @@ namespace Focus
 			screenH, screenV, fMaxRangeFeet, bRequireLineOfSight, fLosGrace, iMaxBars);
 	}
 
+
+
 	void Settings::EnsureTrueHUDPrerequisite()
 	{
-		constexpr auto kKey = "uInfoBarDisplayHostiles";
 		constexpr auto kTrueHUDSection = "ActorInfoBars";
+		constexpr auto kKey_uInfoBarDisplayHostiles = "uInfoBarDisplayHostiles"; //1
+		constexpr auto kKey_uInfoBarDisplayTeammates = "uInfoBarDisplayTeammates";//2
+		constexpr auto kKey_uInfoBarDisplayOthers = "uInfoBarDisplayOthers";//3
 
-		// Effective value = defaults, overlaid by the user file.
-		long effective = -1;
+		// uInfoBarDisplayHostiles value = defaults, overlaid by the user file.
 		for (auto path : { kTrueHUDDefaults, kTrueHUDUser }) {
 			if (!std::filesystem::exists(path)) {
 				continue;
@@ -116,17 +123,29 @@ namespace Focus
 			if (ini.LoadFile(path) < 0) {
 				continue;
 			}
-			const long value = ini.GetLongValue(kTrueHUDSection, kKey, -1);
-			if (value >= 0) {
-				effective = value;
+			const long value1 = ini.GetLongValue(kTrueHUDSection, kKey_uInfoBarDisplayHostiles, -1);
+			if (value1 >= 0) {
+				uInfoBarDisplayHostiles = value1;
 			}
+
+			const long value2 = ini.GetLongValue(kTrueHUDSection, kKey_uInfoBarDisplayTeammates, -1);
+			if (value2 >= 0) {
+				uInfoBarDisplayTeammates = value2;
+			}
+
+			const long value3 = ini.GetLongValue(kTrueHUDSection, kKey_uInfoBarDisplayOthers, -1);
+			if (value3 >= 0) {
+				uInfoBarDisplayOthers = value3;
+			}
+			logs::info("TrueHUD: hostiles={} teammates={} others={}",
+	uInfoBarDisplayHostiles, uInfoBarDisplayTeammates, uInfoBarDisplayOthers);
 		}
 
 		// Anything permissive is fine -- "On hit" and "On combat start" behave
 		// identically for us, because we subtract rather than add. Only Never
 		// is fatal, because it makes TrueHUD cull every hostile bar.
-		if (effective != 0) {
-			logs::info("TrueHUD prerequisite OK (uInfoBarDisplayHostiles = {})", effective);
+		if (uInfoBarDisplayHostiles != 0) {
+			logs::info("TrueHUD prerequisite OK (uInfoBarDisplayHostiles = {})", uInfoBarDisplayHostiles);
 			return;
 		}
 
@@ -138,7 +157,7 @@ namespace Focus
 			std::error_code ec;
 			std::filesystem::create_directories("Data/MCM/Settings", ec);
 		}
-		user.SetLongValue(kTrueHUDSection, kKey, 2);  // On combat start
+		user.SetLongValue(kTrueHUDSection, kKey_uInfoBarDisplayHostiles, 2);  // On combat start
 		if (user.SaveFile(kTrueHUDUser) < 0) {
 			logs::error("TrueHUD's 'Display for Hostiles' is Never, and writing {} failed. "
 			            "Set it to 'On combat start' manually or no bars will show.", kTrueHUDUser);

@@ -83,7 +83,9 @@ namespace Focus
 		// work with that value. Called BEFORE TrueHUD reads its settings, so
 		// the repair takes effect on this launch rather than the next one.
 		static void EnsureTrueHUDPrerequisite();
-
+		static inline long uInfoBarDisplayHostiles = -1;
+		static inline long uInfoBarDisplayTeammates = -1;
+		static inline long uInfoBarDisplayOthers = -1;
 	private:
 		static float ReadFloat(CSimpleIniA& a_ini, const char* a_section, const char* a_key, float a_default);
 		static bool ReadBool(CSimpleIniA& a_ini, const char* a_section, const char* a_key, bool a_default);
