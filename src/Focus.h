@@ -265,6 +265,15 @@ namespace Focus
 			if (!actor || actor == a_player || actor->IsDead() || !actor->Is3DLoaded()) {
 				return false;
 			}
+			// Check if the TrueHud shows the bar at all for Teammates
+			if(Settings::uInfoBarDisplayTeammates == 0 && IsFriendly(actor)){
+				return false;
+			}
+			// Check if the TrueHud shows the bar at all for Others
+			if(Settings::uInfoBarDisplayOthers == 0 && (!IsFriendly(actor) && !actor->IsHostileToActor(a_player)) ){
+				return false;
+			}
+
 			// IsHostileToActor is an AGGRO test, not "is this an enemy" --
 			// paired with combat state rather than trusted alone.
 			return actor->IsHostileToActor(a_player) || actor->IsInCombat();
