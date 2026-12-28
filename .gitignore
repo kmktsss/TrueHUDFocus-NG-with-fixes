@@ -4,9 +4,6 @@ out/
 *.user
 *.aps
 
-# CommonLibSSE-NG is not vendored - see README "Building"
-lib/
-
 # vcpkg
 vcpkg_installed/
 
