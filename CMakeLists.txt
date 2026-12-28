@@ -71,7 +71,24 @@ function(add_skse_copy TARGET_NAME OUTPUT_FOLDER)
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "$<TARGET_FILE:${TARGET_NAME}>"
             "${DLL_FOLDER}/$<TARGET_FILE_NAME:${TARGET_NAME}>"
+        # LICENSE
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CMAKE_SOURCE_DIR}/LICENSE"
+            "${OUTPUT_FOLDER}/LICENSE"
+        # EXCEPTIONS.md
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CMAKE_SOURCE_DIR}/EXCEPTIONS.md"
+            "${OUTPUT_FOLDER}/EXCEPTIONS.md"
 
+         # LICENSE-MIT-ORIGINAL
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/LICENSE-MIT-ORIGINAL"
+        "${OUTPUT_FOLDER}/LICENSE-MIT-ORIGINAL"
+
+        #THIRD_PARTY_NOTICES.md
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
+        "${OUTPUT_FOLDER}/THIRD_PARTY_NOTICES.md"
         VERBATIM
     )
 
